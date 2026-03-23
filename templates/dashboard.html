@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Risk Dashboard</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e5eaf2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success-bg: #e8f7ee;
+      --success-text: #166534;
+      --warning-bg: #fff4db;
+      --warning-text: #b45309;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --violet-bg: #f3e8ff;
+      --violet-text: #7c3aed;
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+      color: white;
+      border-radius: 24px;
+      padding: 26px 30px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      right: -80px;
+      top: -120px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header p {
+      margin: 8px 0 0;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.98rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 14px 18px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 15px 16px 15px 46px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 1rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .search-box:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    .metric-value {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .metric-sub {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #94a3b8;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 0.9fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: 24px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-body {
+      padding: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .panel-subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.4;
+    }
+
+    .table-shell {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .table-scroll {
+      max-height: 560px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f8fbff;
+      color: #475569;
+      text-align: left;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 18px 14px;
+      border-bottom: 1px solid #edf2f7;
+      vertical-align: middle;
+      font-size: 0.98rem;
+    }
+
+    tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .patient-id {
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .pill.high {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .pill.fever {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .pill.issue {
+      background: var(--violet-bg);
+      color: var(--violet-text);
+    }
+
+    .pill.normal {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .list-shell {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: white;
+      max-height: 560px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      padding: 18px 18px;
+      border-bottom: 1px solid #eef2f7;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1e293b;
+      transition: background 0.15s ease;
+    }
+
+    .list-item:hover {
+      background: #fafcff;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .empty-box {
+      padding: 26px 18px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: #64748b;
+      font-size: 0.92rem;
+      padding-left: 4px;
+    }
+
+    @media (max-width: 1280px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: 16px;
+      }
+
+      .header {
+        padding: 20px 18px;
+        border-radius: 18px;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-body {
+        padding: 18px;
+      }
+
+      tbody td, thead th {
+        padding: 14px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="header">
+      <h1>Patient Risk Dashboard</h1>
+    </div>
+
+    <div class="controls">
+      <button class="btn" type="button" onclick="loadDashboard(true)">Refresh Results</button>
+
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input
+          id="searchInput"
+          class="search-box"
+          type="text"
+          placeholder="Search by patient ID..."
+          oninput="renderTable()"
+        />
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Total Patients</div>
+        <div class="metric-value" id="totalPatients">0</div>
+        <div class="metric-sub">All fetched patient records</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">High Risk Patients</div>
+        <div class="metric-value" id="highRiskCount">0</div>
+        <div class="metric-sub">Risk score 4 or above</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Fever Patients</div>
+        <div class="metric-value" id="feverCount">0</div>
+        <div class="metric-sub">Temperature 99.6 or above</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Data Quality Issues</div>
+        <div class="metric-value" id="issuesCount">0</div>
+        <div class="metric-sub">Missing or malformed fields</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <div class="panel-body">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Patient Details</h2>
+              <p class="panel-subtitle">
+                Detailed view of patient records with calculated risk status and validation flags.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-shell">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Patient ID</th>
+                    <th>Age</th>
+                    <th>Blood Pressure</th>
+                    <th>Temperature</th>
+                    <th>Risk Score</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="patientTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-body">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">High Risk IDs</h2>
+              <p class="panel-subtitle">Patients whose total score is 4 or greater.</p>
+            </div>
+          </div>
+          <div class="list-shell" id="highRiskList"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-body">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Data Quality Issues</h2>
+              <p class="panel-subtitle">Records with invalid or missing age, blood pressure, or temperature.</p>
+            </div>
+          </div>
+          <div class="list-shell" id="issuesList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let dashboardData = {
+      patients: [],
+      summary: {
+        high_risk_patients: [],
+        fever_patients: [],
+        data_quality_issues: []
+      }
+    };
+
+    let isLoading = false;
+
+    async function loadDashboard(forceRefresh = false) {
+      if (isLoading) return;
+      isLoading = true;
+
+      const button = document.querySelector('.btn');
+      const originalText = button.textContent;
+      button.textContent = 'Loading...';
+      button.disabled = true;
+
+      try {
+        const url = forceRefresh ? '/dashboard-data?refresh=1' : '/dashboard-data';
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error('Failed to load dashboard data');
+        }
+
+        const data = await response.json();
+
+        if (data && Array.isArray(data.patients) && data.summary) {
+          dashboardData = data;
+          renderSummary();
+          renderTable();
+          renderLists();
+        }
+      } catch (error) {
+        console.error(error);
+        showMessage('Could not refresh data. Showing last loaded results.');
+      } finally {
+        button.textContent = originalText;
+        button.disabled = false;
+        isLoading = false;
+      }
+    }
+
+    function showMessage(message) {
+      const tbody = document.getElementById('patientTableBody');
+      if (!dashboardData.patients.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-box">${message}</td></tr>`;
+      }
+    }
+
+    function renderSummary() {
+      const patients = dashboardData.patients || [];
+      const summary = dashboardData.summary || {};
+
+      document.getElementById('totalPatients').textContent = patients.length;
+      document.getElementById('highRiskCount').textContent = (summary.high_risk_patients || []).length;
+      document.getElementById('feverCount').textContent = (summary.fever_patients || []).length;
+      document.getElementById('issuesCount').textContent = (summary.data_quality_issues || []).length;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('patientTableBody');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const patients = dashboardData.patients || [];
+
+      const filtered = patients.filter(p =>
+        !query || String(p.patient_id || '').toLowerCase().includes(query)
+      );
+
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-box">No patients found.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(patient => {
+        const statuses = [];
+
+        if (patient.high_risk) statuses.push('<span class="pill high">High Risk</span>');
+        if (patient.fever) statuses.push('<span class="pill fever">Fever</span>');
+        if (patient.data_quality_issue) statuses.push('<span class="pill issue">Data Issue</span>');
+        if (statuses.length === 0) statuses.push('<span class="pill normal">Normal</span>');
+
+        const row = `
+          <tr>
+            <td class="patient-id">${patient.patient_id ?? ''}</td>
+            <td>${patient.age ?? ''}</td>
+            <td>${patient.blood_pressure ?? ''}</td>
+            <td>${patient.temperature ?? ''}</td>
+            <td><span class="score-badge">${patient.total_score ?? 0}</span></td>
+            <td><div class="status-group">${statuses.join(' ')}</div></td>
+          </tr>
+        `;
+        tbody.insertAdjacentHTML('beforeend', row);
+      });
+    }
+
+    function renderLists() {
+      renderSimpleList('highRiskList', dashboardData.summary?.high_risk_patients || []);
+      renderSimpleList('issuesList', dashboardData.summary?.data_quality_issues || []);
+    }
+
+    function renderSimpleList(elementId, items) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = '';
+
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-box">No records</div>';
+        return;
+      }
+
+      items.forEach(item => {
+        container.insertAdjacentHTML('beforeend', `<div class="list-item">${item}</div>`);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      showMessage('Loading patient data...');
+      loadDashboard();
+    });
+  </script>
+</body>
+</html>
